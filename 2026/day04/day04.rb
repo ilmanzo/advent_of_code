@@ -1,0 +1,1 @@
+def q(s)=(s.delete('?').chars.uniq.size.clamp(1..)..s.size).find{|n|e={};s.each_char.with_index.all?{|c,i|c=='?'||(e[i % n]||=c)==c}};i=File.readlines('in.txt', chomp: true);p i.sum{q it},q(i.join)
