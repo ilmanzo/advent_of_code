@@ -1,7 +1,13 @@
+# Exclude files without extension (compiled binaries)
+*
+!*/
+!*.*
+!.*
+
 .mypy_cache/
+.tokensave/
 __pycache__/
 *.py[cod]
-2021/day21/nim/day21
 2021/day24/notes.txt~
 input.txt
 # Generated files for rust projects
@@ -9,7 +15,4 @@ target/
 debug/
 
 README.md
-2023/day14/day14
 2023/day14/day14.o
-2026/day06/day06_pgo
-2026/day06/day06_nopgo

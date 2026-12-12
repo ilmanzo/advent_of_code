@@ -14,10 +14,11 @@ immutable int[4] DIRS = [L, R, U, D];
 immutable int[4] STEP = [-1, 1, -ROW, ROW];    // position offset per heading
 int opposite(int heading) => heading ^ 1;
 
+alias Cost = long;                            // costs exceed int range on far-away nodes
 alias State = Tuple!(int, "pos", int, "heading");
-alias Item = Tuple!(int, "cost", State, "node");
+alias Item = Tuple!(Cost, "cost", State, "node");
 alias Grid = char[];                           // tile per position, '\0' = wall / outside
-alias AdjMatrix = int[int][int][char];
+alias AdjMatrix = Cost[int][int][char];
 
 char tileAt(const Grid layout, int pos) => pos >= 0 && pos < layout.length ? layout[pos] : '\0';
 
@@ -31,9 +32,9 @@ Grid readLayout(const string[] rows)
     return layout;
 }
 
-int[] shortestPaths(const Grid layout, const AdjMatrix shortcuts, const State[] sources)
+Cost[] shortestPaths(const Grid layout, const AdjMatrix shortcuts, const State[] sources)
 {
-    auto best = new int[layout.length * 4];    // indexed by pos * 4 + heading
+    auto best = new Cost[layout.length * 4];    // indexed by pos * 4 + heading
     best[] = -1;
     auto frontier = heapify!"a.cost > b.cost"(Array!Item(sources.map!(s => Item(0, s))));
 
@@ -57,13 +58,13 @@ int[] shortestPaths(const Grid layout, const AdjMatrix shortcuts, const State[] 
     return best;
 }
 
-int[int][int] summarizeDoors(const Grid layout, const AdjMatrix shortcuts, int extent)
+Cost[int][int] summarizeDoors(const Grid layout, const AdjMatrix shortcuts, int extent)
 {
     State[int] gates;
     foreach (side; DIRS)
         gates[side] = State(extent / 2 * (STEP[side] + ROW + 1), side);
 
-    int[int][int] hops;
+    Cost[int][int] hops;
     foreach (side, entry; gates)
     {
         auto reach = shortestPaths(layout, shortcuts, [entry]);
